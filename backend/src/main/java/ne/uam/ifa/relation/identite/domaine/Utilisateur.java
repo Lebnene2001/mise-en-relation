@@ -10,8 +10,8 @@ public class Utilisateur {
     private StatutCompte statut = StatutCompte.EN_ATTENTE;
     private String codeSecretHache;
 
-    private Utilisateur(NumeroTelephone telephone, Role role) {
-        this.id = UUID.randomUUID();
+    private Utilisateur(UUID id, NumeroTelephone telephone, Role role) {
+        this.id = id;
         this.telephone = telephone;
         this.role = role;
     }
@@ -20,7 +20,16 @@ public class Utilisateur {
     public static Utilisateur inscrire(NumeroTelephone telephone, Role role) {
         if (role != Role.CLIENT && role != Role.TRAVAILLEUR)
             throw new RegleMetierException("Inscription réservée aux clients et aux travailleurs");
-        return new Utilisateur(telephone, role);
+        return new Utilisateur(UUID.randomUUID(), telephone, role);
+    }
+
+    /** Relecture d'un compte déjà enregistré. */
+    public static Utilisateur reconstituer(UUID id, NumeroTelephone telephone, Role role,
+            StatutCompte statut, String codeHache) {
+        Utilisateur u = new Utilisateur(id, telephone, role);
+        u.statut = statut;
+        u.codeSecretHache = codeHache;
+        return u;
     }
 
     /** Appelée après vérification du numéro. */
