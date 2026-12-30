@@ -3,6 +3,7 @@ package ne.uam.ifa.relation;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
 import java.net.URI;
@@ -62,6 +63,6 @@ class InscriptionIntegrationTest {
         var reponse = poster("/api/inscriptions", """
                 {"telephone":"123","role":"CLIENT"}""");
         assertThat(reponse.statusCode()).isEqualTo(400);
-        verify(sms, org.mockito.Mockito.never()).envoyer(anyString(), anyString());
+        verify(sms, never()).envoyer(anyString(), anyString());
     }
 }
