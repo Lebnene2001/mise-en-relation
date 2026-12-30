@@ -28,6 +28,11 @@ public class ReferentielService {
                 .param(avecInactifs).query(ReferentielService::lire).list();
     }
 
+    public boolean estActif(Categorie c, UUID id) {
+        return jdbc.sql("SELECT count(*) FROM " + table(c) + " WHERE id = ? AND actif")
+                .param(id).query(Integer.class).single() == 1;
+    }
+
     public Element ajouter(Categorie c, String nom) {
         if (nom == null || nom.isBlank() || nom.strip().length() > 60)
             throw new IllegalArgumentException("Nom obligatoire, 60 caractères au plus");
