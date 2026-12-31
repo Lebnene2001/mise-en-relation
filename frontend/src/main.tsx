@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { api } from './api'
+import { ProfilTravailleur } from './Profil'
 import './style.css'
 
 type Moi = { id: string; role: string }
@@ -44,6 +45,7 @@ function Accueil({ moi, sortir }: { moi: Moi; sortir: () => void }) {
         <button className={bouton}>Enregistrer</button>
       </Formulaire>
       {info && <p role="status">{info}</p>}
+      {moi.role === 'TRAVAILLEUR' && <ProfilTravailleur metiers={metiers} />}
       <div className="grid grid-cols-2 gap-3">
         {metiers.map(m => <div key={m.id} className="rounded-xl bg-white p-4 text-center font-semibold shadow">{m.nom}</div>)}
       </div>
@@ -80,8 +82,11 @@ function App() {
     <button className={lien} onClick={() => setEcran('connexion')}>J’ai déjà un compte</button>
   </>
   else vue = <Formulaire key="k" titre="Vérification" envoyer={async d => { await api('/inscriptions/confirmation', 'POST', { ...d, telephone }); setEcran('connexion') }}>
-      <input name="codeSms" inputMode="numeric" aria-label="Code reçu" placeholder="Code reçu par SMS" required className={champ} />
-      {secret}<button className={bouton}>Activer mon compte</button>
+      <p>1. Recopiez le code que nous venons d’envoyer au {telephone}.</p>
+      <input name="codeSms" inputMode="numeric" aria-label="Code reçu" placeholder="Code reçu par SMS (6 chiffres)" required className={champ} />
+      <p>2. Inventez votre code secret de 6 chiffres. Retenez-le : il servira à chaque connexion.</p>
+      <input name="codeSecret" type="password" inputMode="numeric" aria-label="Nouveau code secret" placeholder="Inventez 6 chiffres" pattern="\d{6}" required className={champ} />
+      <button className={bouton}>Activer mon compte</button>
     </Formulaire>
 
   return (

@@ -9,7 +9,7 @@ export async function api<T = void>(chemin: string, methode = 'GET', corps?: obj
   if (!r.ok) {
     let detail = 'Une erreur est survenue'
     try { detail = JSON.parse(texte).detail ?? detail } catch { /* réponse sans JSON */ }
-    throw new Error(detail)
+    throw Object.assign(new Error(detail), { statut: r.status })
   }
   return (texte ? JSON.parse(texte) : undefined) as T
 }
