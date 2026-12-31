@@ -11,7 +11,7 @@ type Civile = { prenom: string; nom: string }
 type Ecran = 'accueil' | 'connexion' | 'inscription' | 'code' | 'profil'
 
 const champ = 'w-full rounded-lg border border-stone-300 bg-white p-3'
-const bouton = 'w-full rounded-lg bg-nuit p-3 font-semibold text-white'
+const bouton = 'w-full rounded-md bg-nuit p-3 font-semibold text-white'
 const carte = 'rounded-2xl bg-white p-4 text-center shadow'
 const ICONES: Record<string, string> = { 'Ménage': '🧹', 'Gardiennage': '🛡️' }
 
@@ -94,25 +94,31 @@ function App() {
   else vue = <Accueil moi={moi} prenom={civile.prenom} inscrire={inscrire} ouvrirProfil={() => aller('profil')} />
 
   return (
-    <>
-      <header className="bg-nuit text-white">
-        <nav className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 p-3">
-          <button className="text-lg font-extrabold" onClick={() => aller('accueil')}>🤝 Aiki Niamey</button>
-          <div className="flex gap-4">
-            {moi ? <button onClick={sortir}>Déconnexion</button> : <>
+    <div className="flex min-h-screen flex-col">
+      <header className="border-b-2 border-rouge bg-white">
+        <nav className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-4">
+          <button className="font-titre text-xl font-extrabold text-nuit" onClick={() => aller('accueil')}>ALLAMBO <span className="text-rouge">TALENTS</span></button>
+          <div className="flex items-center gap-6 font-semibold">
+            {!moi && ecran === 'accueil' && <><a className="hidden md:inline" href="#services">Services</a><a className="hidden md:inline" href="#quartiers">Quartiers</a></>}
+            {moi ? <button onClick={sortir}>Se déconnecter</button> : <>
               <button onClick={() => aller('connexion')}>Connexion</button>
-              <button className="rounded-lg bg-white px-3 py-1 font-semibold text-nuit" onClick={() => inscrire('CLIENT')}>S’inscrire</button>
+              <button className="rounded-md bg-nuit px-4 py-2 text-white" onClick={() => inscrire('CLIENT')}>Créer un compte</button>
             </>}
           </div>
         </nav>
       </header>
-      <div className="tissage" />
-      <main className="mx-auto max-w-5xl space-y-4 p-4">
-        {info && <p role="status" className="rounded bg-stone-200 p-2">{info}</p>}
-        {vue}
+      <main className="flex-1">
+        {info && <p role="status" className="mx-auto mt-4 max-w-md rounded-md bg-sable p-3">{info}</p>}
+        {ecran === 'accueil' ? vue : <div className="mx-auto my-10 max-w-md rounded-lg border border-slate-200 p-6">{vue}</div>}
       </main>
-      <footer className="mt-10 bg-nuit p-6 text-center text-sable">Aiki Niamey, prototype universitaire (TP IF0911, UAM)</footer>
-    </>
+      <footer className="bg-encre py-8 text-slate-300">
+        <div className="mx-auto max-w-6xl px-5">
+          <p className="font-titre font-bold text-white">ALLAMBO TALENTS</p>
+          <p>Recrutement, personnel et services à Niamey.</p>
+          <p className="mt-3 text-sm">Version de démonstration.</p>
+        </div>
+      </footer>
+    </div>
   )
 }
 

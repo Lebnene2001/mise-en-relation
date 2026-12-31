@@ -1,10 +1,10 @@
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Source+Sans+3:wght@400;600&display=swap');
 @import "tailwindcss";
-/* Palette du logo : bleu, rouge, blanc */
 @theme {
-  --color-nuit: #1b4f9c; --color-soleil: #c8324b; --color-feuille: #1b4f9c; --color-sable: #e8eef8;
-  --font-sans: 'Figtree', system-ui, sans-serif; --font-titre: 'Bricolage Grotesque', system-ui, sans-serif;
+  --color-nuit: #1b4f9c; --color-rouge: #c8324b; --color-encre: #1d2433; --color-sable: #eef2f9;
+  --font-sans: 'Source Sans 3', system-ui, sans-serif; --font-titre: 'Montserrat', system-ui, sans-serif;
 }
-h1, h2, h3 { font-family: var(--font-titre); }
-/* Bande tissée : la signature visuelle */
-.tissage { height: 10px; background: repeating-linear-gradient(90deg, var(--color-nuit) 0 48px, #fff 48px 56px, var(--color-soleil) 56px 88px, #fff 88px 96px); }
+body { color: var(--color-encre); background: #fff; font-size: 1.0625rem; }
+h1, h2, h3 { font-family: var(--font-titre); line-height: 1.2; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--color-rouge); outline-offset: 2px; }
