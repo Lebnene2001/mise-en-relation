@@ -1,0 +1,60 @@
+package ne.uam.ifa.relation.missions.application;
+
+import java.time.*;
+import java.util.*;
+import ne.uam.ifa.relation.missions.domaine.*;
+
+/** Cas d'utilisation US06. */
+public class ServiceMissions {
+    private final Missions missions;
+    private final Referentiels referentiels;
+    private final Clock horloge;
+
+    public ServiceMissions(Missions missions, Referentiels referentiels, Clock horloge) {
+        this.missions = missions;
+        this.referentiels = referentiels;
+        this.horloge = horloge;
+    }
+
+    public Mission creer(UUID client, UUID metier, UUID quartier, LocalDateTime debut, LocalDateTime fin,
+            long montant, String description) {
+        var mission = new Mission(UUID.randomUUID(), client, metier, quartier, debut, fin, montant,
+                description, Statut.BROUILLON);
+        controler(mission);
+        missions.creer(mission);
+        return mission;
+    }
+
+    public Mission publier(UUID client, UUID id) {
+        var mission = dUnClient(client, id);
+        var nouveau = EtatMission.de(mission.etat()).publier();
+        controler(mission); // un brouillon ancien peut être périmé
+        return appliquer(mission, nouveau, client, null);
+    }
+
+    public Mission annuler(UUID client, UUID id, String motif) {
+        var mission = dUnClient(client, id);
+        if (motif == null || motif.isBlank() || motif.length() > 500)
+            throw new MissionException("Un motif est obligatoire");
+        return appliquer(mission, EtatMission.de(mission.etat()).annuler(), client, motif);
+    }
+
+    public List<Mission> duClient(UUID client) { return missions.duClient(client); }
+
+    private void controler(Mission m) {
+        if (!m.debut().isAfter(LocalDateTime.now(horloge))) throw new MissionException("La date doit être future");
+        if (!referentiels.ouverts(m.metierId(), m.quartierId()))
+            throw new MissionException("Métier ou quartier non disponible");
+    }
+
+    private Mission dUnClient(UUID client, UUID id) {
+        return missions.trouver(id).filter(m -> m.clientId().equals(client))
+                .orElseThrow(() -> new NoSuchElementException("Mission introuvable"));
+    }
+
+    private Mission appliquer(Mission m, EtatMission nouveau, UUID auteur, String motif) {
+        var modifiee = m.avec(nouveau);
+        missions.changerEtat(modifiee, m.etat(), auteur, motif);
+        return modifiee;
+    }
+}
