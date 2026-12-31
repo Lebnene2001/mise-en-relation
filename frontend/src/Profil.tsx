@@ -45,7 +45,7 @@ export function ProfilTravailleur({ metiers }: { metiers: Element[] }) {
   return (
     <form onSubmit={enregistrer} className="space-y-3">
       <h2 className="text-xl font-bold">Mon profil de travailleur</h2>
-      {p.statut && <p className="rounded bg-amber-100 p-2">{STATUTS[p.statut]}</p>}
+      {p.statut && <p className="rounded bg-sable p-2">{STATUTS[p.statut]}</p>}
       <label className="block">Date de naissance
         <input type="date" required value={p.dateNaissance} onChange={e => setP({ ...p, dateNaissance: e.target.value })} className={champ} />
       </label>

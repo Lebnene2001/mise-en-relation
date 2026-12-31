@@ -1,11 +1,10 @@
 @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;600&display=swap');
 @import "tailwindcss";
-/* Indigo des turbans, orange et vert du drapeau, sable */
+/* Palette du logo : bleu, rouge, blanc */
 @theme {
-  --color-nuit: #1f2a6b; --color-soleil: #e0721b; --color-feuille: #0d7a45; --color-sable: #f6ead2;
+  --color-nuit: #1b4f9c; --color-soleil: #c8324b; --color-feuille: #1b4f9c; --color-sable: #e8eef8;
   --font-sans: 'Figtree', system-ui, sans-serif; --font-titre: 'Bricolage Grotesque', system-ui, sans-serif;
 }
 h1, h2, h3 { font-family: var(--font-titre); }
 /* Bande tissée : la signature visuelle */
-.tissage { height: 10px; background: repeating-linear-gradient(90deg, var(--color-soleil) 0 28px,
-  var(--color-sable) 28px 36px, var(--color-feuille) 36px 64px, var(--color-nuit) 64px 72px); }
+.tissage { height: 10px; background: repeating-linear-gradient(90deg, var(--color-nuit) 0 48px, #fff 48px 56px, var(--color-soleil) 56px 88px, #fff 88px 96px); }

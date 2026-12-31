@@ -19,7 +19,7 @@ function Visiteur({ inscrire }: Pick<Props, 'inscrire'>) {
       <h2 className="max-w-xl text-4xl font-extrabold md:text-5xl">La bonne personne, dans votre quartier.</h2>
       <p className="mt-3 max-w-lg text-lg text-sable">Ménage et gardiennage à Niamey : trouvez de l’aide, ou proposez votre travail.</p>
       <div className="mt-6 flex flex-wrap gap-3">
-        <button className="rounded-xl bg-soleil px-5 py-3 font-semibold text-nuit" onClick={() => inscrire('CLIENT')}>Je cherche un service</button>
+        <button className="rounded-xl bg-soleil px-5 py-3 font-semibold text-white" onClick={() => inscrire('CLIENT')}>Je cherche un service</button>
         <button className="rounded-xl border-2 border-sable px-5 py-3 font-semibold" onClick={() => inscrire('TRAVAILLEUR')}>Je cherche du travail</button>
       </div>
     </section>
@@ -78,7 +78,7 @@ function Espace({ moi, prenom, ouvrirProfil }: Props & { moi: Moi }) {
         <h3 className="text-xl font-extrabold text-nuit">Mon compte : {faites} sur {etapes.length}</h3>
         <progress className="my-2 w-full accent-feuille" value={faites} max={etapes.length} />
         <ul className="space-y-1">{etapes.map(([n, ok]) => <li key={n} className={ok ? '' : 'text-stone-500'}>{ok ? '✅' : '⬜'} {n}</li>)}</ul>
-        <button className="mt-4 w-full rounded-xl bg-soleil p-3 font-semibold text-nuit" onClick={ouvrirProfil}>Modifier mon profil</button>
+        <button className="mt-4 w-full rounded-xl bg-soleil p-3 font-semibold text-white" onClick={ouvrirProfil}>Modifier mon profil</button>
       </section>
       <section className="md:col-span-2">
         <h3 className="mb-2 text-xl font-extrabold text-nuit">Mes actions</h3>
