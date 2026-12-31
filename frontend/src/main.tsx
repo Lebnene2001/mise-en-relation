@@ -97,7 +97,7 @@ function App() {
     <div className="flex min-h-screen flex-col">
       <header className="border-b-2 border-rouge bg-white">
         <nav className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-4">
-          <button className="font-titre text-xl font-extrabold text-nuit" onClick={() => aller('accueil')}>ALLAMBO <span className="text-rouge">TALENTS</span></button>
+          <button className="font-titre text-xl font-extrabold text-nuit" onClick={() => aller('accueil')}>FALLA <span className="text-rouge">TALENTS</span></button>
           <div className="flex items-center gap-6 font-semibold">
             {!moi && ecran === 'accueil' && <><a className="hidden md:inline" href="#services">Services</a><a className="hidden md:inline" href="#quartiers">Quartiers</a></>}
             {moi ? <button onClick={sortir}>Se déconnecter</button> : <>
@@ -113,7 +113,7 @@ function App() {
       </main>
       <footer className="bg-encre py-8 text-slate-300">
         <div className="mx-auto max-w-6xl px-5">
-          <p className="font-titre font-bold text-white">ALLAMBO TALENTS</p>
+          <p className="font-titre font-bold text-white">FALLA TALENTS</p>
           <p>Recrutement, personnel et services à Niamey.</p>
           <p className="mt-3 text-sm">Version de démonstration.</p>
         </div>
