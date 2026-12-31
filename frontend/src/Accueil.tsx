@@ -4,7 +4,7 @@ import { api } from './api'
 type Moi = { id: string; role: string }
 type Element = { id: string; nom: string }
 type Profil = { quartierId: string; metierIds: string[]; disponibilites: unknown[]; statut: string }
-type Props = { moi: Moi | null; prenom: string; inscrire: (role: string) => void; ouvrirProfil: () => void }
+type Props = { moi: Moi | null; prenom: string; inscrire: (role: string) => void; ouvrirProfil: () => void; ouvrirMissions: () => void }
 
 const SERVICES = [
   { nom: 'Ménage', texte: 'Entretien de la maison ou du bureau, ponctuel ou chaque semaine.', taches: ['Sols et surfaces', 'Vaisselle et cuisine', 'Rangement et dépoussiérage'] },
@@ -56,7 +56,7 @@ function Visiteur({ inscrire }: Pick<Props, 'inscrire'>) {
   </>
 }
 
-function Espace({ moi, prenom, ouvrirProfil }: Props & { moi: Moi }) {
+function Espace({ moi, prenom, ouvrirProfil, ouvrirMissions }: Props & { moi: Moi }) {
   const travailleur = moi.role === 'TRAVAILLEUR'
   const [profil, setProfil] = useState<Profil | null>(null)
   const [quartiers, setQuartiers] = useState<Element[]>([])
@@ -93,7 +93,8 @@ function Espace({ moi, prenom, ouvrirProfil }: Props & { moi: Moi }) {
       <section className={cadre + ' md:col-span-2'}>
         <h2 className="font-bold">Mes informations</h2>
         <dl className="mt-3 divide-y divide-slate-100">{lignes.map(([n, v]) => <div key={n} className="flex justify-between gap-4 py-3"><dt className="text-slate-600">{n}</dt><dd className="font-semibold">{v}</dd></div>)}</dl>
-        <p className="mt-6 rounded-md bg-sable p-4">Les missions et les notifications ne sont pas encore ouvertes.</p>
+        {moi.role === 'CLIENT' ? <button className="mt-6 w-full rounded-md bg-rouge p-3 font-semibold text-white" onClick={ouvrirMissions}>Publier une demande et voir mes missions</button>
+          : <p className="mt-6 rounded-md bg-sable p-4">Les offres de mission ne sont pas encore ouvertes.</p>}
       </section>
     </div>
   </div>

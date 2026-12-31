@@ -3,12 +3,13 @@ import { createRoot } from 'react-dom/client'
 import { api } from './api'
 import { ProfilTravailleur } from './Profil'
 import { Accueil } from './Accueil'
+import { Missions } from './Missions'
 import './style.css'
 
 type Moi = { id: string; role: string }
 type Metier = { id: string; nom: string }
 type Civile = { prenom: string; nom: string }
-type Ecran = 'accueil' | 'connexion' | 'inscription' | 'code' | 'profil'
+type Ecran = 'accueil' | 'connexion' | 'inscription' | 'code' | 'profil' | 'missions'
 
 const champ = 'w-full rounded-lg border border-stone-300 bg-white p-3'
 const bouton = 'w-full rounded-md bg-nuit p-3 font-semibold text-white'
@@ -91,7 +92,8 @@ function App() {
     </Formulaire>
     {moi.role === 'TRAVAILLEUR' && <ProfilTravailleur metiers={metiers} />}
   </div>
-  else vue = <Accueil moi={moi} prenom={civile.prenom} inscrire={inscrire} ouvrirProfil={() => aller('profil')} />
+  else if (ecran === 'missions' && moi) vue = <Missions />
+  else vue = <Accueil moi={moi} prenom={civile.prenom} inscrire={inscrire} ouvrirProfil={() => aller('profil')} ouvrirMissions={() => aller('missions')} />
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -109,7 +111,7 @@ function App() {
       </header>
       <main className="flex-1">
         {info && <p role="status" className="mx-auto mt-4 max-w-md rounded-md bg-sable p-3">{info}</p>}
-        {ecran === 'accueil' ? vue : <div className="mx-auto my-10 max-w-md rounded-lg border border-slate-200 p-6">{vue}</div>}
+        {ecran === 'accueil' || ecran === 'missions' ? vue : <div className="mx-auto my-10 max-w-md rounded-lg border border-slate-200 p-6">{vue}</div>}
       </main>
       <footer className="bg-encre py-8 text-slate-300">
         <div className="mx-auto max-w-6xl px-5">
