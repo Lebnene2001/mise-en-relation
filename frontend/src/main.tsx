@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { api } from './api'
 import { ProfilTravailleur } from './Profil'
+import { Accueil } from './Accueil'
 import './style.css'
 
 type Moi = { id: string; role: string }
@@ -10,7 +11,7 @@ type Civile = { prenom: string; nom: string }
 type Ecran = 'accueil' | 'connexion' | 'inscription' | 'code' | 'profil'
 
 const champ = 'w-full rounded-lg border border-stone-300 bg-white p-3'
-const bouton = 'w-full rounded-lg bg-orange-700 p-3 font-semibold text-white'
+const bouton = 'w-full rounded-lg bg-nuit p-3 font-semibold text-white'
 const carte = 'rounded-2xl bg-white p-4 text-center shadow'
 const ICONES: Record<string, string> = { 'Ménage': '🧹', 'Gardiennage': '🛡️' }
 
@@ -28,16 +29,6 @@ function Formulaire({ titre, envoyer, children }: { titre: string; envoyer: (d: 
       {children}
       {message && <p role="alert" className="rounded bg-red-100 p-2 text-red-800">{message}</p>}
     </form>
-  )
-}
-
-function Tuile({ icone, titre, onClick }: { icone: string; titre: string; onClick?: () => void }) {
-  return (
-    <button onClick={onClick} disabled={!onClick} className={carte + ' disabled:opacity-60'}>
-      <span className="block text-3xl">{icone}</span>
-      <span className="font-semibold">{titre}</span>
-      {!onClick && <span className="block text-sm text-stone-500">Bientôt</span>}
-    </button>
   )
 }
 
@@ -100,61 +91,27 @@ function App() {
     </Formulaire>
     {moi.role === 'TRAVAILLEUR' && <ProfilTravailleur metiers={metiers} />}
   </div>
-  else {
-    const services = moi ? metiers.map(m => m.nom) : ['Ménage', 'Gardiennage']
-    vue = <div className="space-y-6">
-      <section className="rounded-2xl bg-orange-100 p-5 text-center">
-        <h2 className="text-2xl font-bold">{moi ? `Bonjour ${civile.prenom}` : 'Trouvez de l’aide ou du travail à Niamey'}</h2>
-        {!moi && <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          <button className={bouton} onClick={() => inscrire('CLIENT')}>Je cherche un service</button>
-          <button className={bouton} onClick={() => inscrire('TRAVAILLEUR')}>Je cherche du travail</button>
-        </div>}
-      </section>
-      {sansProfil && <button onClick={() => aller('profil')} className="w-full rounded-lg bg-amber-200 p-3 font-semibold">Complétez votre profil pour recevoir des offres →</button>}
-      <section>
-        <h3 className="mb-2 font-bold">Nos services</h3>
-        <div className="grid grid-cols-2 gap-3">
-          {services.map(s => <div key={s} className={carte}><span className="block text-4xl">{ICONES[s] ?? '🔧'}</span><span className="font-semibold">{s}</span></div>)}
-        </div>
-      </section>
-      {moi ? <section>
-        <h3 className="mb-2 font-bold">Mon espace</h3>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <Tuile icone="👤" titre="Mon profil" onClick={() => aller('profil')} />
-          {moi.role === 'CLIENT' && <Tuile icone="➕" titre="Publier une demande" />}
-          {moi.role === 'ADMINISTRATEUR' && <Tuile icone="✅" titre="Profils à vérifier" />}
-          <Tuile icone="📋" titre="Mes missions" />
-          <Tuile icone="🔔" titre="Notifications" />
-          <Tuile icone="⭐" titre="Évaluations" />
-        </div>
-      </section> : <section>
-        <h3 className="mb-2 font-bold">Comment ça marche ?</h3>
-        <div className="grid gap-3 sm:grid-cols-3">
-          <p className={carte}>📱 1. Créez un compte avec votre téléphone</p>
-          <p className={carte}>📝 2. Demandez un service ou complétez votre profil</p>
-          <p className={carte}>🤝 3. Mettez-vous en relation</p>
-        </div>
-      </section>}
-    </div>
-  }
+  else vue = <Accueil moi={moi} prenom={civile.prenom} inscrire={inscrire} ouvrirProfil={() => aller('profil')} />
 
   return (
     <>
-      <header className="bg-orange-800 text-white">
-        <nav className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-2 p-3">
-          <button className="text-lg font-extrabold" onClick={() => aller('accueil')}>🤝 Mise en relation</button>
+      <header className="bg-nuit text-white">
+        <nav className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 p-3">
+          <button className="text-lg font-extrabold" onClick={() => aller('accueil')}>🤝 Aiki Niamey</button>
           <div className="flex gap-4">
             {moi ? <button onClick={sortir}>Déconnexion</button> : <>
               <button onClick={() => aller('connexion')}>Connexion</button>
-              <button className="rounded-lg bg-white px-3 py-1 font-semibold text-orange-800" onClick={() => inscrire('CLIENT')}>S’inscrire</button>
+              <button className="rounded-lg bg-white px-3 py-1 font-semibold text-nuit" onClick={() => inscrire('CLIENT')}>S’inscrire</button>
             </>}
           </div>
         </nav>
       </header>
-      <main className="mx-auto max-w-3xl space-y-4 p-4">
+      <div className="tissage" />
+      <main className="mx-auto max-w-5xl space-y-4 p-4">
         {info && <p role="status" className="rounded bg-stone-200 p-2">{info}</p>}
         {vue}
       </main>
+      <footer className="mt-10 bg-nuit p-6 text-center text-sable">Aiki Niamey, prototype universitaire (TP IF0911, UAM)</footer>
     </>
   )
 }

@@ -76,12 +76,12 @@ export function ProfilTravailleur({ metiers }: { metiers: Element[] }) {
           <button type="button" className="p-1 text-red-700 underline"
             onClick={() => setP({ ...p, disponibilites: p.disponibilites.filter((_, j) => j !== i) })}>Retirer</button>
         </div>)}
-        <button type="button" className="w-full rounded-lg border border-orange-700 p-2 text-orange-800"
+        <button type="button" className="w-full rounded-lg border border-nuit p-2 text-nuit"
           onClick={() => setP({ ...p, disponibilites: [...p.disponibilites, { jour: 'MONDAY', debut: '08:00', fin: '12:00' }] })}>
           + Ajouter un horaire
         </button>
       </fieldset>
-      <button className="w-full rounded-lg bg-orange-700 p-3 font-semibold text-white">Enregistrer mon profil</button>
+      <button className="w-full rounded-lg bg-nuit p-3 font-semibold text-white">Enregistrer mon profil</button>
       {message && <p role="status" className="rounded bg-stone-200 p-2">{message}</p>}
     </form>
   )
