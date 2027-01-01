@@ -50,7 +50,9 @@ class MissionIntegrationTest {
         connecter("98600000", "CLIENT");
         String demande = """
                 {"metierId":"%s","quartierId":"%s","debut":"2099-01-10T08:00","fin":"2099-01-10T11:00",
-                 "montant":5000,"description":"Nettoyer le salon"}""".formatted(
+                 "montant":5000,"description":"Nettoyer le salon",
+                 "details":{"titre":"Ménage","adresse":"Près du marché","lieu":"Maison","langue":"Français",
+                 "experienceMin":0,"materielFourni":true,"paiement":"Espèces"}}""".formatted(
                 jdbc.sql("SELECT id FROM metier WHERE actif LIMIT 1").query(UUID.class).single(),
                 jdbc.sql("SELECT id FROM quartier WHERE actif LIMIT 1").query(UUID.class).single());
         var creee = envoyer("POST", "/api/missions", demande);

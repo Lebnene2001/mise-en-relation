@@ -2,7 +2,8 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { api } from './api'
 
 type Element = { id: string; nom: string }
-type Mission = { id: string; metierId: string; quartierId: string; debut: string; fin: string; montant: number; description: string; etat: string }
+type Mission = { id: string; metierId: string; quartierId: string; debut: string; fin: string; montant: number; description: string; etat: string
+  details: { titre: string; adresse: string; lieu: string; langue: string; experienceMin: number; materielFourni: boolean; paiement: string } }
 
 const champ = 'w-full rounded-md border border-slate-300 bg-white p-3'
 const ETATS: Record<string, string> = { BROUILLON: 'Brouillon', PUBLIEE: 'Publiée', ATTRIBUEE: 'Attribuée', EN_COURS: 'En cours',
@@ -42,7 +43,9 @@ export function Missions() {
     const ok = await agir(async () => {
       const m = await api<Mission>('/missions', 'POST', { metierId: d.metierId, quartierId: d.quartierId,
         debut: `${d.jour}T${d.debut}`, fin: `${jourFin.toISOString().slice(0, 10)}T${d.fin}`,
-        montant: Number(d.montant), description: d.description })
+        montant: Number(d.montant), description: d.description,
+        details: { titre: d.titre, adresse: d.adresse, lieu: d.lieu, langue: d.langue, paiement: d.paiement,
+          experienceMin: Number(d.experienceMin), materielFourni: d.materiel === 'oui' } })
       await api(`/missions/${m.id}/publication`, 'POST')
     }, 'Votre demande est publiée.')
     if (ok) formulaire.reset()
@@ -57,6 +60,7 @@ export function Missions() {
     <div className="mx-auto grid max-w-6xl gap-8 px-5 py-10 md:grid-cols-2">
       <form onSubmit={publier} className="space-y-3 rounded-lg border border-slate-200 p-6">
         <h1 className="text-2xl font-bold text-nuit">Publier une demande</h1>
+        <label className="block">Titre de l’offre<input name="titre" required maxLength={80} placeholder="Ex. : Ménage complet d’une villa" className={champ} /></label>
         {([['metierId', 'Service', metiers], ['quartierId', 'Quartier', quartiers]] as const).map(([n, libelle, liste]) =>
           <label key={n} className="block">{libelle}
             <select name={n} required className={champ}>
@@ -64,6 +68,11 @@ export function Missions() {
               {liste.map(x => <option key={x.id} value={x.id}>{x.nom}</option>)}
             </select>
           </label>)}
+        <label className="block">Adresse ou repère<input name="adresse" required maxLength={200} className={champ} /></label>
+        {([['lieu', 'Type de lieu', ['Maison', 'Bureau', 'Commerce']], ['langue', 'Langue souhaitée', ['Indifférent', 'Français', 'Haoussa', 'Zarma']],
+          ['paiement', 'Mode de paiement', ['Espèces', 'Mobile money']], ['materiel', 'Matériel fourni', ['oui', 'non']]] as const).map(([n, libelle, choix]) =>
+          <label key={n} className="block">{libelle}<select name={n} className={champ}>{choix.map(c => <option key={c}>{c}</option>)}</select></label>)}
+        <label className="block">Expérience minimale (années)<input name="experienceMin" type="number" min="0" max="40" defaultValue="0" required className={champ} /></label>
         <label className="block">Jour<input name="jour" type="date" required className={champ} /></label>
         <div className="grid grid-cols-2 gap-3">
           <label>De<input name="debut" type="time" required className={champ} /></label>
@@ -79,14 +88,23 @@ export function Missions() {
         <h2 className="text-2xl font-bold text-nuit">Mes demandes</h2>
         {message && <p role="status" className="rounded-md bg-sable p-3">{message}</p>}
         {!missions.length && <p className="text-slate-600">Aucune demande. Remplissez le formulaire pour en publier une.</p>}
-        {missions.map(m => <article key={m.id} className="rounded-lg border border-slate-200 p-4">
-          <div className="flex justify-between gap-3">
-            <h3 className="font-bold">{nom(metiers, m.metierId)}, {nom(quartiers, m.quartierId)}</h3>
-            <span className="rounded bg-sable px-2 font-semibold text-nuit">{ETATS[m.etat]}</span>
+        {missions.map(m => <article key={m.id} className="overflow-hidden rounded-lg border border-slate-200 p-5">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="text-sm text-slate-500">Réf. {m.id.slice(0, 8).toUpperCase()}</p>
+              <h3 className="text-lg font-bold">{m.details.titre || nom(metiers, m.metierId)}</h3>
+              <p className="text-slate-600">{nom(metiers, m.metierId)} à {nom(quartiers, m.quartierId)}</p>
+            </div>
+            <span className="rounded bg-sable px-2 py-1 font-semibold text-nuit">{ETATS[m.etat]}</span>
           </div>
-          <p className="text-slate-600">{date(m.debut)} au {date(m.fin)}</p>
-          <p>{m.description}</p>
-          <p className="font-semibold">{m.montant.toLocaleString('fr-FR')} FCFA</p>
+          <p className="mt-3 text-2xl font-bold text-rouge">{m.montant.toLocaleString('fr-FR')} FCFA</p>
+          <dl className="mt-3 grid grid-cols-2 gap-3 border-y border-slate-100 py-3">
+            {[['Début', date(m.debut)], ['Fin', date(m.fin)], ['Adresse', m.details.adresse], ['Lieu', m.details.lieu],
+              ['Langue', m.details.langue], ['Expérience', m.details.experienceMin ? `${m.details.experienceMin} an(s)` : 'Non exigée'],
+              ['Paiement', m.details.paiement], ['Matériel', m.details.materielFourni ? 'Fourni' : 'Non fourni']]
+              .map(([k, v]) => <div key={k}><dt className="text-sm text-slate-500">{k}</dt><dd className="font-semibold">{v || 'Non précisé'}</dd></div>)}
+          </dl>
+          <p className="mt-3">{m.description}</p>
           <div className="mt-2 flex gap-4">
             {m.etat === 'BROUILLON' && <button disabled={envoi} className="font-semibold text-nuit underline"
               onClick={() => agir(() => api(`/missions/${m.id}/publication`, 'POST'), 'Demande publiée.')}>Publier</button>}

@@ -4,7 +4,12 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 public record Mission(UUID id, UUID clientId, UUID metierId, UUID quartierId, LocalDateTime debut,
-        LocalDateTime fin, long montant, String description, Statut etat) {
+        LocalDateTime fin, long montant, String description, Statut etat, Details details) {
+
+    public Mission(UUID id, UUID clientId, UUID metierId, UUID quartierId, LocalDateTime debut,
+            LocalDateTime fin, long montant, String description, Statut etat) {
+        this(id, clientId, metierId, quartierId, debut, fin, montant, description, etat, Details.AUCUN);
+    }
 
     public Mission {
         if (metierId == null || quartierId == null) throw new MissionException("Métier et quartier obligatoires");
@@ -16,6 +21,6 @@ public record Mission(UUID id, UUID clientId, UUID metierId, UUID quartierId, Lo
     }
 
     public Mission avec(EtatMission nouveau) {
-        return new Mission(id, clientId, metierId, quartierId, debut, fin, montant, description, nouveau.statut());
+        return new Mission(id, clientId, metierId, quartierId, debut, fin, montant, description, nouveau.statut(), details);
     }
 }

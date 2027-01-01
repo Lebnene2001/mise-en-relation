@@ -73,4 +73,21 @@ class MissionTest {
         assertThatThrownBy(() -> service.annuler(client, m.id(), " ")).hasMessageContaining("motif");
         assertThat(service.annuler(client, m.id(), "Changement").etat()).isEqualTo(ANNULEE);
     }
+
+    private Mission creerAvec(String titre) {
+        var d = LocalDateTime.parse("2027-01-11T08:00");
+        return service.creer(client, UUID.randomUUID(), UUID.randomUUID(), d, d.plusHours(3), 5000, "Travail",
+                new Details(titre, "Près du marché", "Maison", "Français", 1, true, "Espèces"));
+    }
+
+    @Test
+    void uneOffreSansTitreEstRefusee() {
+        assertThatThrownBy(() -> creerAvec(" ")).hasMessageContaining("Titre");
+    }
+
+    @Test
+    void detailsConserves() {
+        var m = creerAvec("Ménage hebdomadaire");
+        assertThat(service.publier(client, m.id()).details().titre()).isEqualTo("Ménage hebdomadaire");
+    }
 }

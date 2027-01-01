@@ -19,13 +19,17 @@ class MissionJdbc implements Missions {
         return new Mission(r.getObject("id", UUID.class), r.getObject("client_id", UUID.class),
                 r.getObject("metier_id", UUID.class), r.getObject("quartier_id", UUID.class),
                 r.getObject("debut", LocalDateTime.class), r.getObject("fin", LocalDateTime.class),
-                r.getLong("montant"), r.getString("description"), Statut.valueOf(r.getString("etat")));
+                r.getLong("montant"), r.getString("description"), Statut.valueOf(r.getString("etat")),
+                new Details(r.getString("titre"), r.getString("adresse"), r.getString("lieu"), r.getString("langue"),
+                        r.getInt("experience_min"), r.getBoolean("materiel_fourni"), r.getString("paiement")));
     }
 
     public void creer(Mission m) {
-        jdbc.sql("INSERT INTO mission VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
+        jdbc.sql("INSERT INTO mission VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
             .params(m.id(), m.clientId(), m.metierId(), m.quartierId(), m.debut(), m.fin(), m.montant(),
-                    m.description(), m.etat().name()).update();
+                    m.description(), m.etat().name(),
+                    m.details().titre(), m.details().adresse(), m.details().lieu(), m.details().langue(),
+                    m.details().experienceMin(), m.details().materielFourni(), m.details().paiement()).update();
     }
 
     public Optional<Mission> trouver(UUID id) {

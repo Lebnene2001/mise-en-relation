@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/missions")
 class MissionController {
     record Demande(UUID metierId, UUID quartierId, LocalDateTime debut, LocalDateTime fin, long montant,
-            String description) { }
+            String description, Details details) { }
     record Motif(String motif) { }
 
     private final ServiceMissions service;
@@ -33,7 +33,7 @@ class MissionController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     Mission creer(Authentication a, @RequestBody Demande d) {
-        return service.creer(moi(a), d.metierId(), d.quartierId(), d.debut(), d.fin(), d.montant(), d.description());
+        return service.creer(moi(a), d.metierId(), d.quartierId(), d.debut(), d.fin(), d.montant(), d.description(), d.details());
     }
 
     @PostMapping("/{id}/publication")

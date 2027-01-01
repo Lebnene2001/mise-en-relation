@@ -25,6 +25,17 @@ public class ServiceMissions {
         return mission;
     }
 
+    public Mission creer(UUID client, UUID metier, UUID quartier, LocalDateTime debut, LocalDateTime fin,
+            long montant, String description, Details details) {
+        if (details == null) throw new MissionException("Les détails de l'offre sont obligatoires");
+        details.valider();
+        var mission = new Mission(UUID.randomUUID(), client, metier, quartier, debut, fin, montant,
+                description, Statut.BROUILLON, details);
+        controler(mission);
+        missions.creer(mission);
+        return mission;
+    }
+
     public Mission publier(UUID client, UUID id) {
         var mission = dUnClient(client, id);
         var nouveau = EtatMission.de(mission.etat()).publier();

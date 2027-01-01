@@ -7,7 +7,7 @@ export async function api<T = void>(chemin: string, methode = 'GET', corps?: obj
   const r = await fetch('/api' + chemin, { method: methode, headers: entetes, body: corps && JSON.stringify(corps) })
   const texte = await r.text()
   if (!r.ok) {
-    let detail = 'Une erreur est survenue'
+    let detail = `Erreur ${r.status} sur ${chemin}`
     try { detail = JSON.parse(texte).detail ?? detail } catch { /* réponse sans JSON */ }
     throw Object.assign(new Error(detail), { statut: r.status })
   }
