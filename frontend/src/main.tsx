@@ -4,6 +4,7 @@ import { api } from './api'
 import { ProfilTravailleur } from './Profil'
 import { Accueil } from './Accueil'
 import { Missions } from './Missions'
+import { Fiche } from './Fiche'
 import './style.css'
 
 type Moi = { id: string; role: string }
@@ -90,6 +91,7 @@ function App() {
       <input key={'n' + civile.nom} name="nom" aria-label="Nom" placeholder="Nom" defaultValue={civile.nom} required maxLength={60} className={champ} />
       <button className={bouton}>Enregistrer</button>
     </Formulaire>
+    {moi.role !== 'ADMINISTRATEUR' && <Fiche role={moi.role} />}
     {moi.role === 'TRAVAILLEUR' && <ProfilTravailleur metiers={metiers} />}
   </div>
   else if (ecran === 'missions' && moi) vue = <Missions />
