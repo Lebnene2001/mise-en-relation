@@ -22,6 +22,7 @@ class SecuriteConfig {
                 .requestMatchers("/api/admin/**").hasRole("ADMINISTRATEUR")
                 .requestMatchers("/api/travailleurs/moi/**").hasRole("TRAVAILLEUR")
                 .requestMatchers("/api/missions/**").hasRole("CLIENT")
+                .requestMatchers("/api/offres/**").hasRole("TRAVAILLEUR")
                 .anyRequest().authenticated())
             // Jeton anti-CSRF ; l'inscription, sans session, en est dispensée
             .csrf(c -> c.spa().ignoringRequestMatchers("/api/inscriptions/**"))

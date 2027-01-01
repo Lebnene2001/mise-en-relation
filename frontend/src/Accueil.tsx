@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from './api'
+import { Offres } from './Offres'
 import { EspaceClient } from './EspaceClient'
 
 type Moi = { id: string; role: string }
@@ -95,7 +96,7 @@ function Espace({ moi, prenom, ouvrirProfil, ouvrirMissions }: Props & { moi: Mo
         <h2 className="font-bold">Mes informations</h2>
         <dl className="mt-3 divide-y divide-slate-100">{lignes.map(([n, v]) => <div key={n} className="flex justify-between gap-4 py-3"><dt className="text-slate-600">{n}</dt><dd className="font-semibold">{v}</dd></div>)}</dl>
         {moi.role === 'CLIENT' ? <button className="mt-6 w-full rounded-md bg-rouge p-3 font-semibold text-white" onClick={ouvrirMissions}>Publier une demande et voir mes missions</button>
-          : <p className="mt-6 rounded-md bg-sable p-4">Les offres de mission ne sont pas encore ouvertes.</p>}
+          : <p className="mt-6 rounded-md bg-sable p-4">Les offres disponibles sont affichées plus bas.</p>}
       </section>
     </div>
   </div>
@@ -103,5 +104,6 @@ function Espace({ moi, prenom, ouvrirProfil, ouvrirMissions }: Props & { moi: Mo
 
 export function Accueil(props: Props) {
   if (props.moi?.role === 'CLIENT') return <EspaceClient {...props} />
+  if (props.moi?.role === 'TRAVAILLEUR') return <><Espace {...props} moi={props.moi} /><Offres /></>
   return props.moi ? <Espace {...props} moi={props.moi} /> : <Visiteur inscrire={props.inscrire} />
 }
