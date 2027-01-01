@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from './api'
+import { EspaceClient } from './EspaceClient'
 
 type Moi = { id: string; role: string }
 type Element = { id: string; nom: string }
@@ -101,5 +102,6 @@ function Espace({ moi, prenom, ouvrirProfil, ouvrirMissions }: Props & { moi: Mo
 }
 
 export function Accueil(props: Props) {
+  if (props.moi?.role === 'CLIENT') return <EspaceClient {...props} />
   return props.moi ? <Espace {...props} moi={props.moi} /> : <Visiteur inscrire={props.inscrire} />
 }
