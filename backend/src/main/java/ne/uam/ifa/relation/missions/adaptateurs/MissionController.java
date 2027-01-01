@@ -39,6 +39,15 @@ class MissionController {
     @PostMapping("/{id}/publication")
     Mission publier(Authentication a, @PathVariable UUID id) { return service.publier(moi(a), id); }
 
+    @PutMapping("/{id}")
+    Mission modifier(Authentication a, @PathVariable UUID id, @RequestBody Demande d) {
+        return service.modifier(moi(a), id, d.metierId(), d.quartierId(), d.debut(), d.fin(), d.montant(),
+                d.description(), d.details());
+    }
+
+    @PostMapping("/{id}/cloture")
+    Mission cloturer(Authentication a, @PathVariable UUID id) { return service.cloturer(moi(a), id); }
+
     @PostMapping("/{id}/annulation")
     Mission annuler(Authentication a, @PathVariable UUID id, @RequestBody Motif m) {
         return service.annuler(moi(a), id, m.motif());

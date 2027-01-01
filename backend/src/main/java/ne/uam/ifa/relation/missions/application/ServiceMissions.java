@@ -43,6 +43,24 @@ public class ServiceMissions {
         return appliquer(mission, nouveau, client, null);
     }
 
+    public Mission modifier(UUID client, UUID id, UUID metier, UUID quartier, LocalDateTime debut,
+            LocalDateTime fin, long montant, String description, Details details) {
+        var ancienne = dUnClient(client, id);
+        EtatMission.de(ancienne.etat()).modifier();
+        if (details == null) throw new MissionException("Les détails de l'offre sont obligatoires");
+        details.valider();
+        var mission = new Mission(id, client, metier, quartier, debut, fin, montant, description,
+                ancienne.etat(), details);
+        controler(mission);
+        missions.modifier(mission, client);
+        return mission;
+    }
+
+    public Mission cloturer(UUID client, UUID id) {
+        var mission = dUnClient(client, id);
+        return appliquer(mission, EtatMission.de(mission.etat()).cloturer(), client, null);
+    }
+
     public Mission annuler(UUID client, UUID id, String motif) {
         var mission = dUnClient(client, id);
         if (motif == null || motif.isBlank() || motif.length() > 500)

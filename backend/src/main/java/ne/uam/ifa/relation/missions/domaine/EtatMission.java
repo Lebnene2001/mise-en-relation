@@ -13,6 +13,8 @@ public interface EtatMission {
     default EtatMission contester() { throw interdit("contester"); }
     default EtatMission trancher(boolean travailAccepte) { throw interdit("trancher"); }
     default EtatMission annuler() { throw interdit("annuler"); }
+    default EtatMission modifier() { throw interdit("modifier"); }
+    default EtatMission cloturer() { throw interdit("clôturer"); }
 
     private MissionException interdit(String action) {
         return new MissionException("Impossible de " + action + " une mission à l'état " + statut());
@@ -27,6 +29,7 @@ public interface EtatMission {
             case TERMINEE -> new Terminee();
             case EN_LITIGE -> new EnLitige();
             case VALIDEE -> () -> Statut.VALIDEE;   // état final
+            case POURVUE -> () -> Statut.POURVUE;   // état final
             case ANNULEE -> () -> Statut.ANNULEE;   // état final
         };
     }
@@ -34,11 +37,14 @@ public interface EtatMission {
     final class Brouillon implements EtatMission {
         public Statut statut() { return Statut.BROUILLON; }
         public EtatMission publier() { return new Publiee(); }
+        public EtatMission modifier() { return this; }
         public EtatMission annuler() { return de(Statut.ANNULEE); }
     }
     final class Publiee implements EtatMission {
         public Statut statut() { return Statut.PUBLIEE; }
         public EtatMission attribuer() { return new Attribuee(); }
+        public EtatMission modifier() { return this; }
+        public EtatMission cloturer() { return de(Statut.POURVUE); }
         public EtatMission annuler() { return de(Statut.ANNULEE); }
     }
     final class Attribuee implements EtatMission {

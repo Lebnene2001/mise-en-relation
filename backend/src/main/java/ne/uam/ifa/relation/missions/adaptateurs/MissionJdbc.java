@@ -42,6 +42,21 @@ class MissionJdbc implements Missions {
     }
 
     @Transactional
+    public void modifier(Mission m, UUID auteur) {
+        int n = jdbc.sql("""
+                UPDATE mission SET metier_id = ?, quartier_id = ?, debut = ?, fin = ?, montant = ?, description = ?,
+                titre = ?, adresse = ?, lieu = ?, langue = ?, experience_min = ?, materiel_fourni = ?, paiement = ?
+                WHERE id = ? AND etat = ?""")
+            .params(m.metierId(), m.quartierId(), m.debut(), m.fin(), m.montant(), m.description(),
+                    m.details().titre(), m.details().adresse(), m.details().lieu(), m.details().langue(),
+                    m.details().experienceMin(), m.details().materielFourni(), m.details().paiement(),
+                    m.id(), m.etat().name()).update();
+        if (n == 0) throw new MissionException("La mission a changé : rechargez la page");
+        jdbc.sql("INSERT INTO historique_statut (mission_id, ancien, nouveau, auteur_id, motif) VALUES (?, ?, ?, ?, ?)")
+            .params(m.id(), m.etat().name(), m.etat().name(), auteur, "Modification").update();
+    }
+
+    @Transactional
     public void changerEtat(Mission m, Statut ancien, UUID auteur, String motif) {
         int n = jdbc.sql("UPDATE mission SET etat = ? WHERE id = ? AND etat = ?")
                 .params(m.etat().name(), m.id(), ancien.name()).update();

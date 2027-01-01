@@ -7,7 +7,7 @@ type Mission = { id: string; metierId: string; quartierId: string; debut: string
 
 const champ = 'w-full rounded-md border border-slate-300 bg-white p-3'
 const ETATS: Record<string, string> = { BROUILLON: 'Brouillon', PUBLIEE: 'Publiée', ATTRIBUEE: 'Attribuée', EN_COURS: 'En cours',
-  TERMINEE: 'Terminée', VALIDEE: 'Validée', EN_LITIGE: 'En litige', ANNULEE: 'Annulée' }
+  TERMINEE: 'Terminée', VALIDEE: 'Validée', EN_LITIGE: 'En litige', ANNULEE: 'Annulée', POURVUE: 'Pourvue' }
 const date = (d: string) => new Date(d).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' })
 
 export function Missions() {
@@ -16,6 +16,7 @@ export function Missions() {
   const [missions, setMissions] = useState<Mission[]>([])
   const [message, setMessage] = useState('')
   const [envoi, setEnvoi] = useState(false)
+  const [edite, setEdite] = useState<Mission | null>(null)
   const signaler = (e: unknown) => setMessage((e as Error).message)
   const charger = () => api<Mission[]>('/missions').then(setMissions).catch(signaler)
   useEffect(() => {
@@ -40,15 +41,18 @@ export function Missions() {
     // Une fin avant le début signifie le lendemain (garde de nuit)
     const jourFin = new Date(d.jour + 'T00:00:00Z')
     if (d.fin <= d.debut) jourFin.setUTCDate(jourFin.getUTCDate() + 1)
+    const corps = { metierId: d.metierId, quartierId: d.quartierId, debut: `${d.jour}T${d.debut}`,
+      fin: `${jourFin.toISOString().slice(0, 10)}T${d.fin}`, montant: Number(d.montant), description: d.description,
+      details: { titre: d.titre, adresse: d.adresse, lieu: d.lieu, langue: d.langue, paiement: d.paiement,
+        experienceMin: Number(d.experienceMin), materielFourni: d.materiel === 'oui' } }
     const ok = await agir(async () => {
-      const m = await api<Mission>('/missions', 'POST', { metierId: d.metierId, quartierId: d.quartierId,
-        debut: `${d.jour}T${d.debut}`, fin: `${jourFin.toISOString().slice(0, 10)}T${d.fin}`,
-        montant: Number(d.montant), description: d.description,
-        details: { titre: d.titre, adresse: d.adresse, lieu: d.lieu, langue: d.langue, paiement: d.paiement,
-          experienceMin: Number(d.experienceMin), materielFourni: d.materiel === 'oui' } })
-      await api(`/missions/${m.id}/publication`, 'POST')
-    }, 'Votre demande est publiée.')
-    if (ok) formulaire.reset()
+      if (edite) await api(`/missions/${edite.id}`, 'PUT', corps)
+      else {
+        const m = await api<Mission>('/missions', 'POST', corps)
+        await api(`/missions/${m.id}/publication`, 'POST')
+      }
+    }, edite ? 'Votre offre est modifiée.' : 'Votre demande est publiée.')
+    if (ok) { formulaire.reset(); setEdite(null) }
   }
 
   function annuler(id: string) {
@@ -58,31 +62,32 @@ export function Missions() {
 
   return (
     <div className="mx-auto grid max-w-6xl gap-8 px-5 py-10 md:grid-cols-2">
-      <form onSubmit={publier} className="space-y-3 rounded-lg border border-slate-200 p-6">
-        <h1 className="text-2xl font-bold text-nuit">Publier une demande</h1>
-        <label className="block">Titre de l’offre<input name="titre" required maxLength={80} placeholder="Ex. : Ménage complet d’une villa" className={champ} /></label>
+      <form key={edite?.id ?? 'nouvelle'} onSubmit={publier} className="space-y-3 rounded-lg border border-slate-200 p-6">
+        <h1 className="text-2xl font-bold text-nuit">{edite ? 'Modifier l’offre' : 'Publier une demande'}</h1>
+        <label className="block">Titre de l’offre<input name="titre" defaultValue={edite?.details.titre} required maxLength={80} placeholder="Ex. : Ménage complet d’une villa" className={champ} /></label>
         {([['metierId', 'Service', metiers], ['quartierId', 'Quartier', quartiers]] as const).map(([n, libelle, liste]) =>
           <label key={n} className="block">{libelle}
-            <select name={n} required className={champ}>
+            <select name={n} required defaultValue={edite?.[n]} className={champ}>
               <option value="">Choisir…</option>
               {liste.map(x => <option key={x.id} value={x.id}>{x.nom}</option>)}
             </select>
           </label>)}
-        <label className="block">Adresse ou repère<input name="adresse" required maxLength={200} className={champ} /></label>
+        <label className="block">Adresse ou repère<input name="adresse" defaultValue={edite?.details.adresse} required maxLength={200} className={champ} /></label>
         {([['lieu', 'Type de lieu', ['Maison', 'Bureau', 'Commerce']], ['langue', 'Langue souhaitée', ['Indifférent', 'Français', 'Haoussa', 'Zarma']],
           ['paiement', 'Mode de paiement', ['Espèces', 'Mobile money']], ['materiel', 'Matériel fourni', ['oui', 'non']]] as const).map(([n, libelle, choix]) =>
-          <label key={n} className="block">{libelle}<select name={n} className={champ}>{choix.map(c => <option key={c}>{c}</option>)}</select></label>)}
-        <label className="block">Expérience minimale (années)<input name="experienceMin" type="number" min="0" max="40" defaultValue="0" required className={champ} /></label>
-        <label className="block">Jour<input name="jour" type="date" required className={champ} /></label>
+          <label key={n} className="block">{libelle}<select name={n} defaultValue={edite ? (n === 'materiel' ? (edite.details.materielFourni ? 'oui' : 'non') : edite.details[n]) : undefined} className={champ}>{choix.map(c => <option key={c}>{c}</option>)}</select></label>)}
+        <label className="block">Expérience minimale (années)<input name="experienceMin" type="number" min="0" max="40" defaultValue={edite?.details.experienceMin ?? 0} required className={champ} /></label>
+        <label className="block">Jour<input name="jour" defaultValue={edite?.debut.slice(0, 10)} type="date" required className={champ} /></label>
         <div className="grid grid-cols-2 gap-3">
-          <label>De<input name="debut" type="time" required className={champ} /></label>
-          <label>À<input name="fin" type="time" required className={champ} /></label>
+          <label>De<input name="debut" defaultValue={edite?.debut.slice(11, 16)} type="time" required className={champ} /></label>
+          <label>À<input name="fin" defaultValue={edite?.fin.slice(11, 16)} type="time" required className={champ} /></label>
         </div>
-        <label className="block">Rémunération (FCFA)<input name="montant" type="number" min="1" step="1" required className={champ} /></label>
-        <label className="block">Travail à faire<textarea name="description" required maxLength={500} rows={3} className={champ} /></label>
+        <label className="block">Rémunération (FCFA)<input name="montant" defaultValue={edite?.montant} type="number" min="1" step="1" required className={champ} /></label>
+        <label className="block">Travail à faire<textarea name="description" defaultValue={edite?.description} required maxLength={500} rows={3} className={champ} /></label>
         <button disabled={envoi} className="w-full rounded-md bg-rouge p-3 font-semibold text-white disabled:opacity-50">
-          {envoi ? 'Envoi…' : 'Publier la demande'}
+          {envoi ? 'Envoi…' : edite ? 'Enregistrer les modifications' : 'Publier la demande'}
         </button>
+        {edite && <button type="button" className="w-full p-2 underline" onClick={() => setEdite(null)}>Abandonner la modification</button>}
       </form>
       <section className="space-y-3">
         <h2 className="text-2xl font-bold text-nuit">Mes demandes</h2>
@@ -110,6 +115,12 @@ export function Missions() {
               onClick={() => agir(() => api(`/missions/${m.id}/publication`, 'POST'), 'Demande publiée.')}>Publier</button>}
             {['BROUILLON', 'PUBLIEE', 'ATTRIBUEE'].includes(m.etat) && <button disabled={envoi} className="text-rouge underline"
               onClick={() => annuler(m.id)}>Annuler</button>}
+            {['BROUILLON', 'PUBLIEE'].includes(m.etat) && <button disabled={envoi} className="font-semibold text-nuit underline"
+              onClick={() => { setEdite(m); setMessage(''); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>Modifier</button>}
+            {m.etat === 'PUBLIEE' && <button disabled={envoi} className="rounded-md bg-nuit px-3 py-1 font-semibold text-white"
+              onClick={() => { if (window.confirm('Retirer cette annonce ? Elle ne pourra plus être modifiée.'))
+                agir(() => api(`/missions/${m.id}/cloture`, 'POST'), 'Annonce retirée : poste pourvu.').then(ok => { if (ok && edite?.id === m.id) setEdite(null) }) }}>
+              J’ai trouvé la personne</button>}
           </div>
         </article>)}
       </section>

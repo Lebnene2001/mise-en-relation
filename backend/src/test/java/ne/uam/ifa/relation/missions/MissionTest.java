@@ -17,6 +17,7 @@ class MissionTest {
         public void creer(Mission m) { base.put(m.id(), m); }
         public Optional<Mission> trouver(UUID id) { return Optional.ofNullable(base.get(id)); }
         public List<Mission> duClient(UUID c) { return List.copyOf(base.values()); }
+        public void modifier(Mission m, UUID auteur) { base.put(m.id(), m); }
         public void changerEtat(Mission m, Statut ancien, UUID auteur, String motif) { base.put(m.id(), m); }
     }, (metier, quartier) -> true, Clock.fixed(Instant.parse("2027-01-10T08:00:00Z"), ZoneOffset.UTC));
 
@@ -89,5 +90,27 @@ class MissionTest {
     void detailsConserves() {
         var m = creerAvec("Ménage hebdomadaire");
         assertThat(service.publier(client, m.id()).details().titre()).isEqualTo("Ménage hebdomadaire");
+    }
+
+    private Mission modifierTitre(Mission m, String titre) {
+        return service.modifier(client, m.id(), m.metierId(), m.quartierId(), m.debut(), m.fin(), 7000, "Travail",
+                new Details(titre, "Près du marché", "Maison", "Français", 0, true, "Espèces"));
+    }
+
+    @Test
+    void uneOffrePublieeSeModifie() {
+        var m = creerAvec("Ancien titre");
+        service.publier(client, m.id());
+        var modifiee = modifierTitre(m, "Nouveau titre");
+        assertThat(modifiee.etat()).isEqualTo(PUBLIEE);
+        assertThat(base.get(m.id()).details().titre()).isEqualTo("Nouveau titre");
+    }
+
+    @Test
+    void offrePourvueNeChangePlus() {
+        var m = creerAvec("Titre");
+        service.publier(client, m.id());
+        assertThat(service.cloturer(client, m.id()).etat()).isEqualTo(POURVUE);
+        assertThatThrownBy(() -> modifierTitre(m, "Autre")).isInstanceOf(MissionException.class);
     }
 }
