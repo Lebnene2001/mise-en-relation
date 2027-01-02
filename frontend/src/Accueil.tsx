@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from './api'
+import { Admin } from './Admin'
 import { Offres } from './Offres'
 import { EspaceClient } from './EspaceClient'
 
@@ -105,5 +106,6 @@ function Espace({ moi, prenom, ouvrirProfil, ouvrirMissions }: Props & { moi: Mo
 export function Accueil(props: Props) {
   if (props.moi?.role === 'CLIENT') return <EspaceClient {...props} />
   if (props.moi?.role === 'TRAVAILLEUR') return <><Espace {...props} moi={props.moi} /><Offres /></>
+  if (props.moi?.role === 'ADMINISTRATEUR') return <Admin />
   return props.moi ? <Espace {...props} moi={props.moi} /> : <Visiteur inscrire={props.inscrire} />
 }

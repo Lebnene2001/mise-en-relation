@@ -65,4 +65,11 @@ class FicheIntegrationTest {
                 "{\"langues\":[\"Zarma\",\"Haoussa\"],\"telephone2\":\"90 12 34 56\"}").statusCode()).isEqualTo(204);
         assertThat(envoyer("GET", "/api/moi/fiche", "").body()).contains("Zarma", "+22790123456");
     }
+
+    @Test
+    void lAdministrateurIdentifieUnePersonne() throws Exception {
+        connecter("99300000", "ADMINISTRATEUR");
+        UUID id = jdbc.sql("SELECT id FROM utilisateur WHERE telephone = '+22799300000'").query(UUID.class).single();
+        assertThat(envoyer("GET", "/api/admin/personnes/" + id, "").body()).contains("+22799300000");
+    }
 }
